@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { dataTables, dataAuthorizations, models } from '../data/mockData';
+import { dataTables, dataAuthorizations, models, userProfiles } from '../data/mockData';
 import { Database, Calendar, TrendingUp, Users, ArrowLeft, Shield, Activity, Lock } from 'lucide-react';
 
 export default function TableDetail() {
@@ -128,28 +128,38 @@ export default function TableDetail() {
                 </tr>
               </thead>
               <tbody>
-                {tableAuthorizations.map((auth) => (
-                  <tr key={auth.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="py-3 px-4 font-medium text-gray-800">{auth.userName}</td>
-                    <td className="py-3 px-4 text-gray-600">{auth.authorizedAt}</td>
-                    <td className="py-3 px-4 text-gray-600">{auth.expiresAt}</td>
-                    <td className="py-3 px-4">
-                      <span className={`px-2 py-1 rounded-full text-xs ${
-                        auth.permissionScope === '全省'
-                          ? 'bg-purple-100 text-purple-700'
-                          : 'bg-orange-100 text-orange-700'
-                      }`}>
-                        {auth.permissionScope}
-                      </span>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-1 text-sm text-gray-600">
-                        <TrendingUp className="w-4 h-4" />
-                        {auth.referencedCount} 次
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                {tableAuthorizations.map((auth) => {
+                  const user = userProfiles.find(u => u.name === auth.userName);
+                  return (
+                    <tr key={auth.id} className="border-b border-gray-100 hover:bg-gray-50">
+                      <td className="py-3 px-4">
+                        <span
+                          className="font-medium text-gray-800 hover:text-blue-600 hover:underline cursor-pointer"
+                          onClick={() => user && navigate(`/users/${user.id}`)}
+                        >
+                          {auth.userName}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4 text-gray-600">{auth.authorizedAt}</td>
+                      <td className="py-3 px-4 text-gray-600">{auth.expiresAt}</td>
+                      <td className="py-3 px-4">
+                        <span className={`px-2 py-1 rounded-full text-xs ${
+                          auth.permissionScope === '全省'
+                            ? 'bg-purple-100 text-purple-700'
+                            : 'bg-orange-100 text-orange-700'
+                        }`}>
+                          {auth.permissionScope}
+                        </span>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-1 text-sm text-gray-600">
+                          <TrendingUp className="w-4 h-4" />
+                          {auth.referencedCount} 次
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -212,30 +222,39 @@ export default function TableDetail() {
                 </tr>
               </thead>
               <tbody>
-                {referencingModels.map((model) => (
-                  <tr key={model.id} className="border-b border-gray-100 hover:bg-gray-50">
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <Users className="w-4 h-4 text-gray-400" />
-                        <span className="font-medium text-gray-800">{model.owner}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-2">
-                        <Activity className="w-4 h-4 text-purple-500" />
-                        <span className="font-medium text-gray-800">{model.name}</span>
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-gray-600">{model.createdAt}</td>
-                    <td className="py-3 px-4">
-                      <div className="flex items-center gap-1 text-sm text-gray-600">
-                        <TrendingUp className="w-4 h-4" />
-                        {model.runCount} 次
-                      </div>
-                    </td>
-                    <td className="py-3 px-4 text-gray-600">{model.lastRunAt}</td>
-                  </tr>
-                ))}
+                {referencingModels.map((model) => {
+                  const owner = userProfiles.find(u => u.name === model.owner);
+                  return (
+                    <tr key={model.id} className="border-b border-gray-100 hover:bg-gray-50">
+                      <td className="py-3 px-4">
+                        <div
+                          className="flex items-center gap-2 cursor-pointer"
+                          onClick={() => owner && navigate(`/users/${owner.id}`)}
+                        >
+                          <Users className="w-4 h-4 text-gray-400" />
+                          <span className="font-medium text-gray-800 hover:text-blue-600">{model.owner}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4">
+                        <div
+                          className="flex items-center gap-2 cursor-pointer"
+                          onClick={() => navigate(`/models/${model.id}`)}
+                        >
+                          <Activity className="w-4 h-4 text-purple-500" />
+                          <span className="font-medium text-gray-800 hover:text-blue-600">{model.name}</span>
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-gray-600">{model.createdAt}</td>
+                      <td className="py-3 px-4">
+                        <div className="flex items-center gap-1 text-sm text-gray-600">
+                          <TrendingUp className="w-4 h-4" />
+                          {model.runCount} 次
+                        </div>
+                      </td>
+                      <td className="py-3 px-4 text-gray-600">{model.lastRunAt}</td>
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>

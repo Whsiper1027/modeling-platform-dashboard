@@ -1,5 +1,5 @@
 import { useParams, useNavigate } from 'react-router-dom';
-import { models, modelRunRecords, dataTables } from '../data/mockData';
+import { models, modelRunRecords, dataTables, userProfiles } from '../data/mockData';
 import {
   Activity,
   Calendar,
@@ -38,14 +38,8 @@ export default function ModelDetail() {
 
   // 获取模型所有者的警种
   function getModelOwnerPoliceType(ownerName: string): string {
-    const ownerMap: Record<string, string> = {
-      '张三': '刑侦',
-      '李四': '经侦',
-      '王五': '禁毒',
-      '赵六': '治安',
-      '钱七': '网安'
-    };
-    return ownerMap[ownerName] || '';
+    const owner = userProfiles.find(u => u.name === ownerName);
+    return owner?.policeType || '';
   }
 
   return (
@@ -86,7 +80,16 @@ export default function ModelDetail() {
             <div className="flex flex-wrap gap-4 mt-4 text-sm text-gray-500">
               <span className="flex items-center gap-1">
                 <Users className="w-4 h-4" />
-                所有者：{model.owner}
+                所有者：
+                <span
+                  className="font-medium text-blue-600 hover:underline cursor-pointer"
+                  onClick={() => {
+                    const owner = userProfiles.find(u => u.name === model.owner);
+                    if (owner) navigate(`/users/${owner.id}`);
+                  }}
+                >
+                  {model.owner}
+                </span>
               </span>
               <span className="flex items-center gap-1">
                 <Calendar className="w-4 h-4" />
