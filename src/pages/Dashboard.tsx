@@ -1,24 +1,52 @@
 import { models, dataTables } from '../data/mockData';
-import { Users, Database, Activity, TrendingUp, Cpu } from 'lucide-react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, LineChart, Line } from 'recharts';
+import { Users, Database, Activity, TrendingUp, Cpu, ArrowUpRight } from 'lucide-react';
+import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, Cell, LineChart, Line, AreaChart, Area } from 'recharts';
 
 // 统计卡片组件
-function StatCard({ title, value, icon: Icon, color, trend }: { title: string; value: number | string; icon: any; color: string; trend?: string }) {
+function StatCard({ title, value, icon: Icon, gradient, trend, trendValue }: {
+  title: string;
+  value: number | string;
+  icon: any;
+  gradient: string;
+  trend?: string;
+  trendValue?: 'up' | 'down';
+}) {
   return (
-    <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm text-gray-500">{title}</p>
-          <p className="text-3xl font-bold text-gray-800 mt-2">{value}</p>
-          {trend && <p className="text-sm text-green-600 mt-2 flex items-center">
-            <TrendingUp className="w-4 h-4 mr-1" />
-            {trend}
-          </p>}
+    <div className="group relative bg-white rounded-2xl p-6 shadow-sm border border-gray-100 overflow-hidden card-hover">
+      {/* 背景渐变装饰 */}
+      <div className={`absolute top-0 right-0 w-32 h-32 ${gradient} opacity-10 rounded-bl-full transition-transform group-hover:scale-110`} />
+
+      <div className="relative">
+        <div className="flex items-center justify-between mb-4">
+          <div className={`p-3 rounded-xl ${gradient} shadow-lg`}>
+            <Icon className="w-6 h-6 text-white" />
+          </div>
+          {trend && (
+            <span className={`flex items-center gap-1 text-sm font-medium ${
+              trendValue === 'up' ? 'text-green-600' : 'text-red-600'
+            }`}>
+              <ArrowUpRight className={`w-4 h-4 ${trendValue === 'down' ? 'rotate-180' : ''}`} />
+              {trend}
+            </span>
+          )}
         </div>
-        <div className={`p-4 rounded-full ${color}`}>
-          <Icon className="w-8 h-8 text-white" />
-        </div>
+
+        <p className="text-sm text-gray-500 font-medium">{title}</p>
+        <p className="text-3xl font-bold text-gray-800 mt-1">{value}</p>
       </div>
+    </div>
+  );
+}
+
+// 图表卡片组件
+function ChartCard({ title, children, className = '' }: { title: string; children: React.ReactNode; className?: string }) {
+  return (
+    <div className="bg-white rounded-2xl p-6 shadow-sm border border-gray-100 card-hover">
+      <h3 className="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
+        <div className="w-1 h-6 bg-gradient-to-b from-indigo-500 to-purple-500 rounded-full" />
+        {title}
+      </h3>
+      {children}
     </div>
   );
 }
@@ -88,128 +116,200 @@ export default function Dashboard() {
       '运行次数': m.runCount
     }));
 
-  const COLORS = ['#3B82F6', '#10B981', '#F59E0B', '#EF4444', '#8B5CF6', '#EC4899', '#06B6D4'];
+  // 渐变色定义
+  const gradientColors = {
+    blue: 'bg-gradient-to-br from-blue-500 to-blue-600',
+    cyan: 'bg-gradient-to-br from-cyan-500 to-cyan-600',
+    green: 'bg-gradient-to-br from-green-500 to-green-600',
+    indigo: 'bg-gradient-to-br from-indigo-500 to-indigo-600',
+    purple: 'bg-gradient-to-br from-purple-500 to-purple-600',
+    orange: 'bg-gradient-to-br from-orange-500 to-orange-600',
+  };
+
+  // 图表配色
+  const chartColors = {
+    primary: '#6366f1',
+    secondary: '#8b5cf6',
+    success: '#10b981',
+    warning: '#f59e0b',
+    danger: '#ef4444',
+    info: '#06b6d4',
+  };
+
+  const barGradientDefs = (
+    <defs>
+      <linearGradient id="blueGradient" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#3B82F6" stopOpacity={0.8} />
+        <stop offset="100%" stopColor="#3B82F6" stopOpacity={0.3} />
+      </linearGradient>
+      <linearGradient id="purpleGradient" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#8B5CF6" stopOpacity={0.8} />
+        <stop offset="100%" stopColor="#8B5CF6" stopOpacity={0.3} />
+      </linearGradient>
+      <linearGradient id="greenGradient" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stopColor="#10B981" stopOpacity={0.8} />
+        <stop offset="100%" stopColor="#10B981" stopOpacity={0.3} />
+      </linearGradient>
+    </defs>
+  );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 animate-fade-in">
       {/* 统计卡片 */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
         <StatCard
           title="总用户数"
           value={totalUsers.toLocaleString()}
           icon={Users}
-          color="bg-blue-500"
-          trend={`本周新增 ${weeklyNewUsers} 人`}
+          gradient={gradientColors.blue}
+          trend={`+${weeklyNewUsers}`}
+          trendValue="up"
         />
         <StatCard
           title="本周活跃用户"
-          value={`${weeklyActiveUsers} 人`}
+          value={`${weeklyActiveUsers}`}
           icon={Users}
-          color="bg-cyan-500"
+          gradient={gradientColors.cyan}
         />
         <StatCard
-          title="公共数据表数量"
+          title="公共数据表"
           value={totalTables}
           icon={Database}
-          color="bg-green-500"
-          trend={`本周新增 ${weeklyNewTables}`}
+          gradient={gradientColors.green}
+          trend={`+${weeklyNewTables}`}
+          trendValue="up"
         />
         <StatCard
-          title="公共算子数"
+          title="公共算子"
           value={totalOperators}
           icon={Cpu}
-          color="bg-indigo-500"
+          gradient={gradientColors.indigo}
         />
         <StatCard
-          title="模型数量"
+          title="模型总数"
           value={totalModels.toLocaleString()}
           icon={Activity}
-          color="bg-purple-500"
-          trend={`本周新增 ${weeklyNewModels}`}
+          gradient={gradientColors.purple}
+          trend={`+${weeklyNewModels}`}
+          trendValue="up"
         />
       </div>
 
       {/* 广东 21 个地市用户数、模型数柱状图 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 用户数分布 */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">广东地市用户数分布</h3>
+        <ChartCard title="广东地市用户数分布">
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={guangdongCities}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="city" tick={{ fontSize: 10 }} interval={0} angle={-45} textAnchor="end" height={60} />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="users" fill="#3B82F6" name="用户数" />
+              {barGradientDefs}
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="city" tick={{ fontSize: 10 }} interval={0} angle={-45} textAnchor="end" height={60} stroke="#64748b" />
+              <YAxis stroke="#64748b" />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#fff',
+                  border: 'none',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                }}
+              />
+              <Bar dataKey="users" fill="url(#blueGradient)" name="用户数" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </ChartCard>
 
-        {/* 模型数分布 */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">广东地市模型数分布</h3>
+        <ChartCard title="广东地市模型数分布">
           <ResponsiveContainer width="100%" height={300}>
             <BarChart data={guangdongCities}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="city" tick={{ fontSize: 10 }} interval={0} angle={-45} textAnchor="end" height={60} />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="models" fill="#8B5CF6" name="模型数" />
+              {barGradientDefs}
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="city" tick={{ fontSize: 10 }} interval={0} angle={-45} textAnchor="end" height={60} stroke="#64748b" />
+              <YAxis stroke="#64748b" />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#fff',
+                  border: 'none',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                }}
+              />
+              <Bar dataKey="models" fill="url(#purpleGradient)" name="模型数" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </ChartCard>
       </div>
 
       {/* 模型累积趋势 & 热门数据表 */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* 模型累积趋势 */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">模型累积趋势</h3>
+        <ChartCard title="模型累积趋势">
           <ResponsiveContainer width="100%" height={250}>
-            <LineChart data={modelTrendData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="month" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Line type="monotone" dataKey="count" stroke="#3B82F6" name="累积模型数" strokeWidth={2} />
-            </LineChart>
+            <AreaChart data={modelTrendData}>
+              <defs>
+                <linearGradient id="countGradient" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stopColor="#6366f1" stopOpacity={0.4} />
+                  <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+                </linearGradient>
+              </defs>
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="month" stroke="#64748b" />
+              <YAxis stroke="#64748b" />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#fff',
+                  border: 'none',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                }}
+              />
+              <Area type="monotone" dataKey="count" stroke="#6366f1" fill="url(#countGradient)" strokeWidth={3} name="累积模型数" />
+            </AreaChart>
           </ResponsiveContainer>
-        </div>
+        </ChartCard>
 
-        {/* 热门数据表 TOP5 */}
-        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4">热门数据表 TOP5</h3>
+        <ChartCard title="热门数据表 TOP5">
           <ResponsiveContainer width="100%" height={250}>
             <BarChart data={tableReferencedData}>
-              <CartesianGrid strokeDasharray="3 3" />
-              <XAxis dataKey="name" />
-              <YAxis />
-              <Tooltip />
-              <Bar dataKey="引用次数" fill="#10B981" />
+              {barGradientDefs}
+              <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+              <XAxis dataKey="name" tick={{ fontSize: 12 }} stroke="#64748b" />
+              <YAxis stroke="#64748b" />
+              <Tooltip
+                contentStyle={{
+                  backgroundColor: '#fff',
+                  border: 'none',
+                  borderRadius: '12px',
+                  boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+                }}
+              />
+              <Bar dataKey="引用次数" fill="url(#greenGradient)" radius={[4, 4, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
-        </div>
+        </ChartCard>
       </div>
 
       {/* 模型运行排行 */}
-      <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4">模型活跃度 TOP5</h3>
+      <ChartCard title="模型活跃度 TOP5">
         <ResponsiveContainer width="100%" height={250}>
           <BarChart data={modelRunData}>
-            <CartesianGrid strokeDasharray="3 3" />
-            <XAxis dataKey="name" />
-            <YAxis />
-            <Tooltip />
-            <Legend />
-            <Bar dataKey="运行次数" fill="#8B5CF6">
+            {barGradientDefs}
+            <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
+            <XAxis dataKey="name" stroke="#64748b" />
+            <YAxis stroke="#64748b" />
+            <Tooltip
+              contentStyle={{
+                backgroundColor: '#fff',
+                border: 'none',
+                borderRadius: '12px',
+                boxShadow: '0 4px 12px rgba(0,0,0,0.1)'
+              }}
+            />
+            <Bar dataKey="运行次数" radius={[4, 4, 0, 0]}>
               {modelRunData.map((entry, index) => (
-                <Cell key={`cell-${index}`} fill={COLORS[index % COLORS.length]} />
+                <Cell key={`cell-${index}`} fill={[chartColors.primary, chartColors.secondary, chartColors.success, chartColors.warning, chartColors.danger][index % 5]} />
               ))}
             </Bar>
           </BarChart>
         </ResponsiveContainer>
-      </div>
+      </ChartCard>
     </div>
   );
 }
